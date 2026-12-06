@@ -1,0 +1,63 @@
+/* MG Image Optimizer admin. Uses WordPress admin colours so it fits light and dark admin themes. */
+.mgio-wrap { max-width: 1280px; }
+.mgio-title { display: flex; align-items: baseline; gap: 8px; }
+.mgio-version { font-size: 12px; color: #646970; font-weight: 400; }
+.mgio-wrap .nav-tab-wrapper { margin-bottom: 16px; }
+
+.mgio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.mgio-card { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 1px rgba(0, 0, 0, .04); }
+.mgio-card h2 { margin: 0 0 12px; font-size: 15px; }
+.mgio-wide { grid-column: 1 / -1; }
+.mgio-settings .mgio-card { margin-bottom: 16px; }
+.mgio-settings .form-table th { width: 220px; }
+
+.mgio-big { font-size: 40px; font-weight: 600; line-height: 1.1; color: #1d2327; font-variant-numeric: tabular-nums; }
+.mgio-big small { font-size: 14px; font-weight: 400; color: #646970; margin-left: 4px; }
+
+.mgio-bar { height: 8px; background: #f0f0f1; border-radius: 99px; overflow: hidden; margin: 12px 0; }
+.mgio-bar span { display: block; height: 100%; background: var(--wp-admin-theme-color, #2271b1); border-radius: 99px; transition: width .4s ease; }
+.mgio-bar-bulk { height: 12px; }
+
+.mgio-dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 12px 0 0; }
+.mgio-dl dt { color: #50575e; }
+.mgio-dl dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.mgio-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.mgio-bulk-status { font-weight: 600; margin: 4px 0; }
+.mgio-current { color: #646970; min-height: 1.4em; margin: 0 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.mgio-table { width: 100%; border-collapse: collapse; }
+.mgio-table th, .mgio-table td { text-align: left; padding: 6px 0; border-bottom: 1px solid #f0f0f1; vertical-align: top; }
+.mgio-table th { width: 42%; font-weight: 500; color: #50575e; padding-right: 12px; }
+.mgio-yes { color: #00a32a; font-weight: 700; }
+.mgio-no { color: #d63638; font-weight: 700; }
+.mgio-muted { color: #787c82; }
+
+.mgio-log { margin: 0; max-height: 260px; overflow: auto; }
+.mgio-log li { margin: 0 0 6px; word-break: break-word; }
+
+.mgio-callout { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: #fcf9e8; border: 1px solid #f0c33c; border-radius: 8px; padding: 12px 16px; margin: 0 0 16px; }
+.mgio-callout p { margin: 4px 0 0; }
+
+.mgio-radio { display: block; margin: 0 0 6px; }
+.mgio-sizes label { display: inline-block; min-width: 260px; margin: 0 12px 6px 0; }
+
+.mgio-tool-result { white-space: pre-wrap; background: #f6f7f7; border-radius: 6px; padding: 10px 12px; margin: 8px 0 0; font-size: 12px; min-height: 0; }
+.mgio-tool-result:empty { display: none; }
+.mgio-tool-result.is-ok { border-left: 4px solid #00a32a; }
+.mgio-tool-result.is-bad { border-left: 4px solid #d63638; }
+
+/* Media Library column */
+.fixed .column-mgio { width: 210px; }
+.mgio-cell { line-height: 1.7; }
+.mgio-cell.is-busy { opacity: .6; }
+.mgio-cell .button-small { margin: 4px 4px 0 0; }
+.mgio-saved { color: #00a32a; }
+.mgio-badge { display: inline-block; font-size: 11px; line-height: 18px; padding: 0 6px; margin: 0 4px 0 0; border-radius: 4px; background: #f0f0f1; color: #787c82; }
+.mgio-badge.on { background: #e7f5ea; color: #00691c; }
+.mgio-badge.warn { background: #fcf0e4; color: #9a4b00; }
+
+@media (max-width: 782px) {
+	.mgio-big { font-size: 32px; }
+	.mgio-settings .form-table th { width: auto; }
+}
