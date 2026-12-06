@@ -86,10 +86,10 @@ final class Attachment {
 	public static function process( int $id, array $args = [] ): array|\WP_Error {
 		$force = ! empty( $args['force'] );
 		if ( ! self::is_image( $id ) ) {
-			return new \WP_Error( 'mgio_not_image', __( 'Only JPEG, PNG, GIF and WebP images can be optimized.', 'mg-image-optimizer' ) );
+			return new \WP_Error( 'mgio_not_image', __( 'Only JPEG, PNG, GIF and WebP images can be optimized.', 'mobile-geeks-image-optimizer' ) );
 		}
 		if ( ! self::lock( $id ) ) {
-			return new \WP_Error( 'mgio_locked', __( 'This image is being optimized right now.', 'mg-image-optimizer' ) );
+			return new \WP_Error( 'mgio_locked', __( 'This image is being optimized right now.', 'mobile-geeks-image-optimizer' ) );
 		}
 		// One big image with many sizes and AVIF can take longer than a host's default limit (often 30-90 s).
 		if ( function_exists( 'set_time_limit' ) ) {
@@ -99,7 +99,7 @@ final class Attachment {
 		try {
 			$files = self::files( $id );
 			if ( empty( $files['full'] ) || ! is_file( $files['full'] ) ) {
-				return self::fail( $id, __( 'The image file is missing on the server.', 'mg-image-optimizer' ) );
+				return self::fail( $id, __( 'The image file is missing on the server.', 'mobile-geeks-image-optimizer' ) );
 			}
 
 			$old     = self::data( $id );
@@ -174,15 +174,15 @@ final class Attachment {
 	public static function restore( int $id ): bool|\WP_Error {
 		$file = get_attached_file( $id, true );
 		if ( ! $file || ! self::is_image( $id ) ) {
-			return new \WP_Error( 'mgio_not_image', __( 'Not an image.', 'mg-image-optimizer' ) );
+			return new \WP_Error( 'mgio_not_image', __( 'Not an image.', 'mobile-geeks-image-optimizer' ) );
 		}
 		$meta = wp_get_attachment_metadata( $id );
 		[ $backup, $source ] = self::restore_source( $id );
 		if ( ! $source ) {
-			return new \WP_Error( 'mgio_no_backup', __( 'No backup of the original was found, so there is nothing to restore.', 'mg-image-optimizer' ) );
+			return new \WP_Error( 'mgio_no_backup', __( 'No backup of the original was found, so there is nothing to restore.', 'mobile-geeks-image-optimizer' ) );
 		}
 		if ( ! self::lock( $id ) ) {
-			return new \WP_Error( 'mgio_locked', __( 'This image is being optimized right now.', 'mg-image-optimizer' ) );
+			return new \WP_Error( 'mgio_locked', __( 'This image is being optimized right now.', 'mobile-geeks-image-optimizer' ) );
 		}
 
 		try {
@@ -190,7 +190,7 @@ final class Attachment {
 				self::delete_nextgen( $path );
 			}
 			if ( $backup && ! copy( $backup, $file ) ) {
-				return new \WP_Error( 'mgio_restore_failed', __( 'Could not copy the backup over the image.', 'mg-image-optimizer' ) );
+				return new \WP_Error( 'mgio_restore_failed', __( 'Could not copy the backup over the image.', 'mobile-geeks-image-optimizer' ) );
 			}
 
 			require_once ABSPATH . 'wp-admin/includes/image.php';

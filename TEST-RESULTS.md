@@ -1,7 +1,27 @@
-# MG Image Optimizer 1.2.5: test results (6 Dec 2026)
+# Mobile Geeks Image Optimizer 1.2.6: submitted build (6 Dec 2026)
 
-Version 1.2.5 is the public release of 1.2.4, the version that runs on mobilegeeks.pk, with the Plugin Check fixes below.
-Release ZIP: `mg-image-optimizer-1.2.5.zip` (sha256 b0a3c06f139cb5876a3438d97b452e0a8afcaa978e4d0fcebb11f074e5760a3e).
+Submitted to WordPress.org 6 Dec 2026 (status: awaiting review, automated scan: Pass).
+ZIP: `mobile-geeks-image-optimizer-1.2.6.zip` (sha256 7ec688c0f97f9d7adbde19af49ce728e7e2f8b18622102177d18dda7b518dc08).
+Same code as the MG Image Optimizer 1.2.6 build below, with the new name and a guard against running both copies.
+28 functional checks passed. Plugin Check: 0 errors, 33 warnings; 5 of its 36 checks (front-end script/style size and loading) did not run on this final build, and gave no errors on the previous one.
+
+# MG Image Optimizer 1.2.6: test results (6 Dec 2026)
+
+Release ZIP: `mg-image-optimizer-1.2.6.zip` (sha256 278fd65172b7b469a00016f00c86acc1737ee0085781e45334c31cd8e8e7b3ad).
+
+- Plugin Check (all categories, WordPress Playground, PHP 8.3): **0 errors**, 33 warnings. The 2 extra warnings compared with 1.2.5 are the new uninstall query.
+- 28 functional checks passed from the built ZIP: measuring off on new installs, a saved "on" choice kept, unsigned/forged reports refused, only the signed page cleared, per-image permissions, optimize and restore, notice screens.
+- Real browser: the signed report was sent and accepted (204). "Not found" pages are not measured.
+- Uninstall: no `mgio` options or temporary records left in the options table.
+- Not checked: PHP 8.0, AVIF output, real WP Rocket/Cloudflare clearing.
+
+# MG Image Optimizer: public release prep (6 Dec 2026)
+
+Source: copy of the live 1.2.4 (`~/mobilegeeks-plugins/plugins/mg-image-optimizer`, identical to `~/mg-local`).
+Working copy: `plugin/mg-image-optimizer` (version 1.2.5). ZIP: `dist/mg-image-optimizer-1.2.5.zip`
+(sha256 b0a3c06f139cb5876a3438d97b452e0a8afcaa978e4d0fcebb11f074e5760a3e).
+
+The live site still runs 1.2.4. Nothing was uploaded to mobilegeeks.pk.
 
 ## Plugin Check (official plugin, WordPress Playground, WordPress 7.1.5, PHP 8.3)
 

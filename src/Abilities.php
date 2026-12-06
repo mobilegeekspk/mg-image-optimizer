@@ -22,8 +22,8 @@ final class Abilities {
 			wp_register_ability_category(
 				'mgio',
 				[
-					'label'       => __( 'MG Image Optimizer', 'mg-image-optimizer' ),
-					'description' => __( 'Image compression, WebP/AVIF creation and delivery.', 'mg-image-optimizer' ),
+					'label'       => __( 'Mobile Geeks Image Optimizer', 'mobile-geeks-image-optimizer' ),
+					'description' => __( 'Image compression, WebP/AVIF creation and delivery.', 'mobile-geeks-image-optimizer' ),
 				]
 			);
 		}
@@ -41,16 +41,16 @@ final class Abilities {
 
 		self::add(
 			'mgio/get-status',
-			__( 'Get optimizer status', 'mg-image-optimizer' ),
-			__( 'Library totals (optimized, remaining, errors, done only by Imagify), bytes saved, WebP/AVIF counts, files still flagged by Lighthouse, bulk progress, and what the server can encode.', 'mg-image-optimizer' ),
+			__( 'Get optimizer status', 'mobile-geeks-image-optimizer' ),
+			__( 'Library totals (optimized, remaining, errors, done only by Imagify), bytes saved, WebP/AVIF counts, files still flagged by Lighthouse, bulk progress, and what the server can encode.', 'mobile-geeks-image-optimizer' ),
 			null,
 			static fn() => Rest::payload( true ),
 			true
 		);
 		self::add(
 			'mgio/get-media-status',
-			__( 'Get image status', 'mg-image-optimizer' ),
-			__( 'Per-file result for one attachment: sizes before/after, WebP/AVIF sizes and quality, bytes per pixel and Lighthouse pass/fail.', 'mg-image-optimizer' ),
+			__( 'Get image status', 'mobile-geeks-image-optimizer' ),
+			__( 'Per-file result for one attachment: sizes before/after, WebP/AVIF sizes and quality, bytes per pixel and Lighthouse pass/fail.', 'mobile-geeks-image-optimizer' ),
 			$media_id,
 			static fn( $in ) => [ 'summary' => Attachment::summary( (int) $in['media_id'] ), 'data' => Attachment::data( (int) $in['media_id'] ) ],
 			true,
@@ -58,8 +58,8 @@ final class Abilities {
 		);
 		self::add(
 			'mgio/optimize-media',
-			__( 'Optimize image', 'mg-image-optimizer' ),
-			__( 'Optimize one attachment now: compress, create WebP/AVIF within the Lighthouse budget. Set force to re-create WebP/AVIF.', 'mg-image-optimizer' ),
+			__( 'Optimize image', 'mobile-geeks-image-optimizer' ),
+			__( 'Optimize one attachment now: compress, create WebP/AVIF within the Lighthouse budget. Set force to re-create WebP/AVIF.', 'mobile-geeks-image-optimizer' ),
 			[
 				'type'       => 'object',
 				'properties' => [
@@ -78,8 +78,8 @@ final class Abilities {
 		);
 		self::add(
 			'mgio/restore-media',
-			__( 'Restore image', 'mg-image-optimizer' ),
-			__( 'Put the original file back, rebuild thumbnails and delete WebP/AVIF copies for one attachment.', 'mg-image-optimizer' ),
+			__( 'Restore image', 'mobile-geeks-image-optimizer' ),
+			__( 'Put the original file back, rebuild thumbnails and delete WebP/AVIF copies for one attachment.', 'mobile-geeks-image-optimizer' ),
 			$media_id,
 			static function ( $in ) {
 				$result = Attachment::restore( (int) $in['media_id'] );
@@ -92,8 +92,8 @@ final class Abilities {
 		);
 		self::add(
 			'mgio/bulk-optimize',
-			__( 'Bulk optimize', 'mg-image-optimizer' ),
-			__( 'Start, stop or check the background bulk run. scope: missing (default: not optimized yet, includes Imagify-only images), errors, or all (re-create everything).', 'mg-image-optimizer' ),
+			__( 'Bulk optimize', 'mobile-geeks-image-optimizer' ),
+			__( 'Start, stop or check the background bulk run. scope: missing (default: not optimized yet, includes Imagify-only images), errors, or all (re-create everything).', 'mobile-geeks-image-optimizer' ),
 			[
 				'type'       => 'object',
 				'properties' => [
@@ -110,17 +110,17 @@ final class Abilities {
 		);
 		self::add(
 			'mgio/get-settings',
-			__( 'Get optimizer settings', 'mg-image-optimizer' ),
-			__( 'All MG Image Optimizer settings.', 'mg-image-optimizer' ),
+			__( 'Get optimizer settings', 'mobile-geeks-image-optimizer' ),
+			__( 'All Mobile Geeks Image Optimizer settings.', 'mobile-geeks-image-optimizer' ),
 			null,
 			static fn() => Settings::all(),
 			true
 		);
 		self::add(
 			'mgio/update-settings',
-			__( 'Update optimizer settings', 'mg-image-optimizer' ),
+			__( 'Update optimizer settings', 'mobile-geeks-image-optimizer' ),
 			/* translators: %s: list of setting keys */
-			sprintf( __( 'Change some settings; others stay as they are. Keys: %s.', 'mg-image-optimizer' ), implode( ', ', array_keys( Settings::DEFAULTS ) ) ),
+			sprintf( __( 'Change some settings; others stay as they are. Keys: %s.', 'mobile-geeks-image-optimizer' ), implode( ', ', array_keys( Settings::DEFAULTS ) ) ),
 			[
 				'type'       => 'object',
 				'properties' => [ 'settings' => [ 'type' => 'object' ] ],
@@ -130,8 +130,8 @@ final class Abilities {
 		);
 		self::add(
 			'mgio/run-tool',
-			__( 'Run optimizer tool', 'mg-image-optimizer' ),
-			__( 'selftest: convert a test photo and check the server sends WebP/AVIF with the right type. recheck: detect encoders again. takeover: stop Imagify\'s <picture> output so this plugin serves images. giveback: the reverse. purge: clear page cache. refresh-stats, htaccess, clear-log.', 'mg-image-optimizer' ),
+			__( 'Run optimizer tool', 'mobile-geeks-image-optimizer' ),
+			__( 'selftest: convert a test photo and check the server sends WebP/AVIF with the right type. recheck: detect encoders again. takeover: stop Imagify\'s <picture> output so this plugin serves images. giveback: the reverse. purge: clear page cache. refresh-stats, htaccess, clear-log.', 'mobile-geeks-image-optimizer' ),
 			[
 				'type'       => 'object',
 				'properties' => [ 'tool' => [ 'type' => 'string', 'enum' => Tools::TOOLS ] ],
@@ -147,7 +147,9 @@ final class Abilities {
 			'description'         => $description,
 			'category'            => 'mgio',
 			'execute_callback'    => static fn( $input = null ) => $run( is_array( $input ) ? $input : [] ),
-			'permission_callback' => static fn() => current_user_can( $cap ),
+			// Abilities for one image also need the right to edit that image, as the Media Library buttons do.
+			'permission_callback' => static fn( $input = null ) => current_user_can( $cap )
+				&& ( 'upload_files' !== $cap || current_user_can( 'edit_post', (int) ( is_array( $input ) ? $input['media_id'] ?? 0 : 0 ) ) ),
 			'meta'                => [
 				'show_in_rest' => true,
 				'mcp'          => [ 'public' => true ],

@@ -232,6 +232,35 @@ final class Sizes {
 	}
 
 	/**
+	 * Signature for one page of this site. It is printed with the measuring script and sent back with
+	 * the report, so only pages this site really built can report widths or have their cache cleared.
+	 * Not a nonce: pages are cached for days and visitors are not logged in. Empty for odd paths.
+	 */
+	public static function sign( string $context, string $path ): string {
+		if ( '' === $path || preg_match( '#(?:^|/)(?:\.|%2e){1,2}(?:/|$)#i', $path ) ) {
+			return '';
+		}
+		return substr( wp_hash( 'mgio-sizes|' . $context . '|' . $path ), 0, 20 );
+	}
+
+	/**
+	 * The report in a request body, or null when it is not signed by this site.
+	 */
+	public static function verified( string $body ): ?array {
+		$report = strlen( $body ) < 32768 ? json_decode( $body, true ) : null;
+		if ( ! is_array( $report ) ) {
+			return null;
+		}
+		foreach ( [ 'c', 'p', 's' ] as $field ) {
+			if ( ! is_string( $report[ $field ] ?? null ) ) {
+				return null;
+			}
+		}
+		$signature = self::sign( $report['c'], $report['p'] );
+		return '' !== $signature && hash_equals( $signature, $report['s'] ) ? $report : null;
+	}
+
+	/**
 	 * The measuring script (about 1 KB). It starts when the browser is idle after the page has
 	 * loaded and watches each <img data-mgio-k> with an IntersectionObserver, so widths come from
 	 * the browser's own rendering: reading them never forces a layout (getBoundingClientRect did,
@@ -241,13 +270,17 @@ final class Sizes {
 	 *
 	 * @param array{m:bool,d:bool} $need
 	 */
-	public static function script( string $context, array $need ): string {
+	public static function script( string $context, array $need, string $path ): string {
+		$signature = self::sign( $context, $path );
+		if ( '' === $signature ) {
+			return '';
+		}
 		$rate = min( 1, max( 0, (float) apply_filters( 'mgio_sizes_sample_rate', 0.3 ) ) );
 		$js   = '(function(){var need=' . wp_json_encode( $need ) . ';'
 			. 'if(!navigator.sendBeacon||!window.IntersectionObserver||(Math.random()>' . $rate . '&&location.search.indexOf("mgio-learn")<0))return;'
 			. 'var v=0,b,o={},n=0,io,done=0;'
 			. 'function send(){if(done)return;done=1;io.disconnect();'
-			. 'if(n)navigator.sendBeacon(' . wp_json_encode( esc_url_raw( rest_url( Rest::NS . '/sizes' ) ) ) . ',JSON.stringify({c:' . wp_json_encode( $context ) . ',b:b,v:v,w:o}))}'
+			. 'if(n)navigator.sendBeacon(' . wp_json_encode( esc_url_raw( rest_url( Rest::NS . '/sizes' ) ) ) . ',JSON.stringify({c:' . wp_json_encode( $context ) . ',p:' . wp_json_encode( $path ) . ',s:' . wp_json_encode( $signature ) . ',b:b,v:v,w:o}))}'
 			// The observer calls back after layout, so reading the window width here is free too.
 			. 'function seen(es){if(done)return;if(!v){v=window.innerWidth;b=v<768?"m":"d";if(!need[b]){done=1;io.disconnect();return}}'
 			. 'es.forEach(function(e){var r=e.boundingClientRect,w=Math.round(r.width),k=e.target.getAttribute("data-mgio-k");'
@@ -258,7 +291,15 @@ final class Sizes {
 			. 'setTimeout(send,30000)}'
 			. 'function later(){setTimeout(function(){window.requestIdleCallback?requestIdleCallback(go):go()},2500)}'
 			. 'if(document.readyState==="complete")later();else addEventListener("load",later)})();';
-		return '<script id="mgio-sizes" nowprocket data-no-optimize="1" data-cfasync="false">' . $js . '</script>';
+		return wp_get_inline_script_tag(
+			$js,
+			[
+				'id'               => 'mgio-sizes',
+				'nowprocket'       => true,
+				'data-no-optimize' => '1',
+				'data-cfasync'     => 'false',
+			]
+		);
 	}
 
 	/**

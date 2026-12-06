@@ -16,6 +16,7 @@ foreach ( [ 'mgio_settings', 'mgio_caps', 'mgio_bulk', 'mgio_log', 'mgio_batch_l
 delete_transient( 'mgio_stats' );
 delete_transient( 'mgio_welcome' );
 delete_transient( 'mgio_sizes_lock' );
-delete_transient( 'mgio_sizes_purged' );
+delete_transient( 'mgio_kick' );
+$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_mgio\\_sizes\\_purged\\_%' OR option_name LIKE '\\_transient\\_timeout\\_mgio\\_sizes\\_purged\\_%'" );
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'mgio\\_lock\\_%'" );
 $wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ('_mgio_data', '_mgio_status')" );

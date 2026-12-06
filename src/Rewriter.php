@@ -49,6 +49,9 @@ final class Rewriter {
 
 	private static ?string $context = null;
 
+	/** Path of the page being built. Empty on "not found" pages, which are never measured. */
+	private static string $page = '';
+
 	public static function init(): void {
 		add_action( 'template_redirect', [ self::class, 'start' ], -1000 );
 	}
@@ -60,6 +63,8 @@ final class Rewriter {
 	public static function start(): void {
 		if ( self::should_run() ) {
 			self::$context = Sizes::context();
+			$uri           = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+			self::$page    = is_404() ? '' : (string) wp_parse_url( Urls::page( $uri ), PHP_URL_PATH );
 			ob_start( [ self::class, 'callback' ] );
 		}
 	}
@@ -170,7 +175,7 @@ final class Rewriter {
 			$need = Sizes::needed( self::$context ?? 'other', array_map( 'strval', array_keys( $this->keys ) ) );
 			$body = strripos( $html, '</body>' );
 			if ( ( $need['m'] || $need['d'] ) && false !== $body ) {
-				$html = substr_replace( $html, Sizes::script( self::$context ?? 'other', $need ), $body, 0 );
+				$html = substr_replace( $html, Sizes::script( self::$context ?? 'other', $need, self::$page ), $body, 0 );
 			}
 		}
 		return $html;

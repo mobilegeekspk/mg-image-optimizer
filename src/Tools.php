@@ -24,9 +24,9 @@ final class Tools {
 					'ok'      => isset( $caps['engines']['webp'] ),
 					'message' => sprintf(
 						/* translators: 1: WebP engine, 2: AVIF engine */
-						__( 'WebP: %1$s. AVIF: %2$s.', 'mg-image-optimizer' ),
-						$caps['engines']['webp'] ?? __( 'not supported', 'mg-image-optimizer' ),
-						$caps['engines']['avif'] ?? __( 'not supported', 'mg-image-optimizer' )
+						__( 'WebP: %1$s. AVIF: %2$s.', 'mobile-geeks-image-optimizer' ),
+						$caps['engines']['webp'] ?? __( 'not supported', 'mobile-geeks-image-optimizer' ),
+						$caps['engines']['avif'] ?? __( 'not supported', 'mobile-geeks-image-optimizer' )
 					),
 					'data'    => self::server(),
 				];
@@ -36,35 +36,35 @@ final class Tools {
 				$ok = Integrations::imagify_set_delivery( false );
 				return [
 					'ok'      => $ok,
-					'message' => $ok ? __( 'Imagify no longer adds <picture> tags. MG Image Optimizer serves WebP/AVIF now, and the page cache was cleared.', 'mg-image-optimizer' ) : __( 'Imagify settings were not found.', 'mg-image-optimizer' ),
+					'message' => $ok ? __( 'Imagify no longer adds <picture> tags. Mobile Geeks Image Optimizer serves WebP/AVIF now, and the page cache was cleared.', 'mobile-geeks-image-optimizer' ) : __( 'Imagify settings were not found.', 'mobile-geeks-image-optimizer' ),
 				];
 			case 'giveback':
 				$ok = Integrations::imagify_set_delivery( true );
 				return [
 					'ok'      => $ok,
-					'message' => $ok ? __( 'Imagify serves WebP again. MG Image Optimizer delivery is paused while Imagify does it.', 'mg-image-optimizer' ) : __( 'Imagify settings were not found.', 'mg-image-optimizer' ),
+					'message' => $ok ? __( 'Imagify serves WebP again. Mobile Geeks Image Optimizer delivery is paused while Imagify does it.', 'mobile-geeks-image-optimizer' ) : __( 'Imagify settings were not found.', 'mobile-geeks-image-optimizer' ),
 				];
 			case 'purge':
 				Integrations::purge();
-				return [ 'ok' => true, 'message' => __( 'Page cache cleared.', 'mg-image-optimizer' ) ];
+				return [ 'ok' => true, 'message' => __( 'Page cache cleared.', 'mobile-geeks-image-optimizer' ) ];
 			case 'htaccess':
 				$ok = Htaccess::sync();
 				return [
 					'ok'      => $ok,
-					'message' => $ok ? __( 'uploads/.htaccess rules written.', 'mg-image-optimizer' ) : __( 'uploads/.htaccess is not writable.', 'mg-image-optimizer' ),
+					'message' => $ok ? __( 'uploads/.htaccess rules written.', 'mobile-geeks-image-optimizer' ) : __( 'uploads/.htaccess is not writable.', 'mobile-geeks-image-optimizer' ),
 				];
 			case 'clear-log':
 				Log::clear();
-				return [ 'ok' => true, 'message' => __( 'Error log cleared.', 'mg-image-optimizer' ) ];
+				return [ 'ok' => true, 'message' => __( 'Error log cleared.', 'mobile-geeks-image-optimizer' ) ];
 			case 'reset-sizes':
 				Sizes::forget();
 				Integrations::purge();
-				return [ 'ok' => true, 'message' => __( 'Learned image widths cleared. Pages use the theme\'s sizes again until visitors\' browsers measure the images again.', 'mg-image-optimizer' ) ];
+				return [ 'ok' => true, 'message' => __( 'Learned image widths cleared. Pages use the theme\'s sizes again until visitors\' browsers measure the images again.', 'mobile-geeks-image-optimizer' ) ];
 			case 'refresh-stats':
 				Stats::get( true );
-				return [ 'ok' => true, 'message' => __( 'Statistics recalculated.', 'mg-image-optimizer' ) ];
+				return [ 'ok' => true, 'message' => __( 'Statistics recalculated.', 'mobile-geeks-image-optimizer' ) ];
 		}
-		return [ 'ok' => false, 'message' => __( 'Unknown tool.', 'mg-image-optimizer' ) ];
+		return [ 'ok' => false, 'message' => __( 'Unknown tool.', 'mobile-geeks-image-optimizer' ) ];
 	}
 
 	/**
@@ -102,7 +102,7 @@ final class Tools {
 		$ok      = true;
 
 		if ( ! wp_mkdir_p( $dir ) ) {
-			return [ 'ok' => false, 'message' => __( 'Cannot create a folder in uploads. Check folder permissions.', 'mg-image-optimizer' ) ];
+			return [ 'ok' => false, 'message' => __( 'Cannot create a folder in uploads. Check folder permissions.', 'mobile-geeks-image-optimizer' ) ];
 		}
 		try {
 			self::make_test_photo( $file );
@@ -113,11 +113,11 @@ final class Tools {
 			$lines[] = sprintf( 'JPEG %s, %dx%d', size_format( $row['size'], 1 ), $row['w'], $row['h'] );
 			foreach ( [ 'webp', 'avif' ] as $format ) {
 				if ( ! Capabilities::supports( $format ) ) {
-					$lines[] = strtoupper( $format ) . ': ' . __( 'not supported by this server', 'mg-image-optimizer' );
+					$lines[] = strtoupper( $format ) . ': ' . __( 'not supported by this server', 'mobile-geeks-image-optimizer' );
 					continue;
 				}
 				if ( ! $row[ $format ] ) {
-					$lines[] = strtoupper( $format ) . ': ' . __( 'not kept (it was not smaller)', 'mg-image-optimizer' );
+					$lines[] = strtoupper( $format ) . ': ' . __( 'not kept (it was not smaller)', 'mobile-geeks-image-optimizer' );
 					continue;
 				}
 				$response = wp_remote_get(
@@ -139,12 +139,12 @@ final class Tools {
 					sprintf( '-%d%%', round( 100 * ( 1 - $row[ $format ] / max( 1, $row['size'] ) ) ) ),
 					'webp' === $format ? $row['wq'] : $row['aq'],
 					$type ?: '?',
-					$good ? '✓' : '✗ ' . __( '(use Tools → "Write uploads/.htaccess rules" to fix MIME types on Apache)', 'mg-image-optimizer' )
+					$good ? '✓' : '✗ ' . __( '(use Tools → "Write uploads/.htaccess rules" to fix MIME types on Apache)', 'mobile-geeks-image-optimizer' )
 				);
 			}
 		} catch ( \Throwable $e ) {
 			$ok      = false;
-			$lines[] = __( 'Failed:', 'mg-image-optimizer' ) . ' ' . $e->getMessage();
+			$lines[] = __( 'Failed:', 'mobile-geeks-image-optimizer' ) . ' ' . $e->getMessage();
 		} finally {
 			foreach ( [ $file, "$file.webp", "$file.avif" ] as $path ) {
 				if ( is_file( $path ) ) {

@@ -45,14 +45,15 @@ final class Rest {
 				'permission_callback' => static fn( $request ) => current_user_can( 'upload_files' ) && current_user_can( 'edit_post', (int) $request['id'] ),
 			]
 		);
-		// Image widths measured by visitors' browsers (see Sizes). Public: values are checked and only ever used as sizes="" hints.
+		// Image widths measured by visitors' browsers (see Sizes). Visitors are not logged in, so the report must carry
+		// this site's signature for the page it came from. Values are checked and only ever used as sizes="" hints.
 		register_rest_route(
 			self::NS,
 			'/sizes',
 			[
 				'methods'             => 'POST',
 				'callback'            => [ self::class, 'sizes' ],
-				'permission_callback' => '__return_true',
+				'permission_callback' => [ self::class, 'can_report' ],
 			]
 		);
 		register_rest_route(
@@ -68,6 +69,13 @@ final class Rest {
 
 	public static function can_manage(): bool {
 		return current_user_can( 'manage_options' );
+	}
+
+	/**
+	 * Measuring is turned on and the report is signed by this site.
+	 */
+	public static function can_report( \WP_REST_Request $request ): bool {
+		return Sizes::enabled() && null !== Sizes::verified( $request->get_body() );
 	}
 
 	public static function payload( bool $fresh = false ): array {
@@ -118,12 +126,11 @@ final class Rest {
 	}
 
 	public static function sizes( \WP_REST_Request $request ): \WP_REST_Response {
-		$body   = $request->get_body();
-		$report = strlen( $body ) < 32768 ? json_decode( $body, true ) : null;
-		if ( Sizes::enabled() && is_array( $report ) && Sizes::record( $report ) > 0 ) {
+		$report = Sizes::verified( $request->get_body() );
+		if ( $report && Sizes::record( $report ) > 0 ) {
 			// New widths only show once cached pages are rebuilt: clear just the page that measured
 			// them, at most hourly each. Other pages of the same type pick them up as they expire.
-			$page = self::reporting_page( $request );
+			$page = Urls::page( $report['p'] );
 			$key  = 'mgio_sizes_purged_' . md5( $page );
 			if ( $page && ! get_transient( $key ) ) {
 				set_transient( $key, 1, HOUR_IN_SECONDS );
@@ -131,18 +138,6 @@ final class Rest {
 			}
 		}
 		return new \WP_REST_Response( null, 204 );
-	}
-
-	/**
-	 * The page the measuring script ran on, from the beacon's Referer. Empty unless it is on this site.
-	 */
-	private static function reporting_page( \WP_REST_Request $request ): string {
-		$referer = wp_parse_url( (string) $request->get_header( 'referer' ) );
-		$home    = (string) wp_parse_url( home_url(), PHP_URL_HOST );
-		if ( empty( $referer['host'] ) || '' === $home || strtolower( $referer['host'] ) !== strtolower( $home ) ) {
-			return '';
-		}
-		return Urls::page( $referer['path'] ?? '/' );
 	}
 
 	public static function tool( \WP_REST_Request $request ): \WP_REST_Response {

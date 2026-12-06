@@ -1,4 +1,4 @@
-/* MG Image Optimizer admin: bulk progress, Media Library buttons, tools. No dependencies. */
+/* Mobile Geeks Image Optimizer admin: bulk progress, Media Library buttons, tools. No dependencies. */
 (function () {
 	'use strict';
 

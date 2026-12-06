@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Htaccess {
 
-	private const MARKER = 'MG Image Optimizer';
+	private const MARKER = 'Mobile Geeks Image Optimizer';
 
 	public static function path(): string {
 		return trailingslashit( wp_get_upload_dir()['basedir'] ) . '.htaccess';

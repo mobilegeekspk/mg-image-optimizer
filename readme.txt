@@ -1,22 +1,23 @@
-=== MG Image Optimizer ===
+=== Mobile Geeks Image Optimizer ===
 Contributors: mobilegeeks
 Tags: image optimization, webp, avif, compress images, lighthouse
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Compress images on your own server, create WebP and AVIF, and serve them with <picture> tags. No API key, no monthly quota.
+Compress images on your own server, create WebP and AVIF, and serve them with picture tags. No API key, no monthly quota.
 
 == Description ==
 
-MG Image Optimizer compresses your images on your own server, creates WebP and AVIF copies, and serves them with `<picture>` tags. There is no API key, no account, no monthly quota and no external service: everything runs with Imagick or GD on your hosting.
+Mobile Geeks Image Optimizer compresses your images on your own server, creates WebP and AVIF copies, and serves them with `<picture>` tags. There is no API key, no account, no monthly quota and no external service: everything runs with Imagick or GD on your hosting.
 
 Two things make it different from most image plugins:
 
 * **It aims to pass Lighthouse "Improve image delivery".** Lighthouse flags a modern-format image when it uses more than 2/12 of a byte per pixel. Every WebP and AVIF copy is checked against a byte-per-pixel budget (default 0.14) and its quality is lowered step by step, never below a safe floor, until it fits.
-* **It learns how wide your images really are.** Themes often write a sizes="" hint that is much bigger than the box an image fills, so phones download files that are too large. A small script measures the real width of each image in visitors' browsers and the plugin writes that width into sizes="" (see Privacy below).
+* **It can learn how wide your images really are (optional, off by default).** Themes often write a sizes="" hint that is much bigger than the box an image fills, so phones download files that are too large. When you turn this on, a small script measures the real width of each image in visitors' browsers and the plugin writes that width into sizes="" (see Privacy below).
 
 Also included:
 
@@ -35,20 +36,25 @@ Also included:
 
 Add `?mgio=off` to a page address to see it without WebP/AVIF delivery.
 
+The plugin is made by Mobile Geeks, a mobile accessories shop in Lahore, for its own store. See the [plugin guide](https://www.mobilegeeks.pk/image-optimizer/) or check any page with the free [Lighthouse Image Check tool](https://www.mobilegeeks.pk/lighthouse-image-check/).
+
 = Privacy =
 
 The plugin makes no requests to outside services and sends nothing to the plugin author.
 
-When "Learn real image widths" is on (Settings tab, on by default), about 30% of page views load a small script that measures how wide each image is shown. It sends one short report to your own site's REST API (`/wp-json/mgio/v1/sizes`): the page type, whether the screen is narrower than 768 px, the screen width, and the width of each image. It contains no cookies, no IP address storage, no user IDs and nothing that identifies a visitor. Turn it off under Settings, or change the share of visits with the `mgio_sizes_sample_rate` filter.
+"Learn real image widths" is off by default. Nothing is measured in visitors' browsers unless you turn it on in the Settings tab.
+
+When you turn it on, pages with images still to measure include a small script, and about 30% of their views measure how wide each image is shown. Each of those sends one short report to your own site's REST API (`/wp-json/mgio/v1/sizes`): the page path and a signature that proves the page is yours, the page type, whether the screen is narrower than 768 px, the screen width, and the width of each image. The plugin sets no cookies and stores no IP addresses or user IDs. Only the image widths are kept. Change the share of visits with the `mgio_sizes_sample_rate` filter.
 
 The self-test and the background queue send requests from your server to your own site only.
 
 == Installation ==
 
-1. Plugins → Add New → Upload Plugin → mg-image-optimizer.zip → Activate.
-2. Media → MG Image Optimizer → Tools → Run self-test.
+1. Go to Plugins → Add New, search for "Mobile Geeks Image Optimizer", then install and activate it.
+2. Media → Mobile Geeks Image Optimizer → Tools → Run self-test.
 3. Dashboard → Optimize all remaining images.
 4. Clear the page cache (done automatically for WP Rocket when the bulk run finishes).
+5. Optional: turn on "Learn real image widths" in the Settings tab (see Privacy).
 
 == Frequently Asked Questions ==
 
@@ -59,6 +65,15 @@ Compressed files stay compressed. WebP/AVIF files stay on disk but are no longer
 Yes. Keep "Apache rewrite rules" off; the <picture> delivery is cache-safe.
 
 == Changelog ==
+
+= 1.2.6 =
+* New name: Mobile Geeks Image Optimizer (was MG Image Optimizer).
+* "Learn real image widths" is now off by default on new installs. Sites that saved their settings keep their choice.
+* Width reports must be signed by the site for the page they came from. Before, a made-up report could clear a page from the cache. If you use this feature, clear the page cache once after updating.
+* The Abilities API actions for one image now also check that the user may edit that image.
+* The measuring script is printed with WordPress's own script function.
+* The "server cannot create WebP" notice only shows on the Media and plugin screens.
+* Uninstall removes the plugin's remaining temporary records.
 
 = 1.2.5 =
 * Files are written with the WordPress filesystem API and removed with wp_delete_file(). Optimized images still replace the old file in one step.

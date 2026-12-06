@@ -28,7 +28,8 @@ final class Settings {
 		'delivery'             => 'picture',
 		'css_backgrounds'      => true,
 		'add_srcset'           => true,
-		'learn_sizes'          => true,
+		// Measures image widths in visitors' browsers, so the site owner has to turn it on.
+		'learn_sizes'          => false,
 		'woo_swap'             => true,
 		'found_images'         => true,
 		'exclude'              => '',
